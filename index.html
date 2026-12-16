@@ -61,55 +61,58 @@
             <path d="M50 0c5 28 22 45 50 50-28 5-45 22-50 50C45 72 28 55 0 50 28 45 45 28 50 0Z" />
           </svg>
         </div>
-        <div class="hero-copy">
-          <p class="eyebrow">
-            <span class="live" aria-hidden="true"></span>
-            <span data-field="status"></span>
-          </p>
+        <div class="halo">
+          <div class="halo-ui">
+            <!-- Thin oval line with a dot that moves around it -->
+            <svg
+              class="halo-ring"
+              viewBox="0 0 800 600"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <ellipse class="halo-track" cx="400" cy="300" rx="368" ry="264"></ellipse>
+              <circle class="halo-runner" r="7">
+                <animateMotion
+                  dur="16s"
+                  repeatCount="indefinite"
+                  path="M400,36 a368,264 0 1,1 0,528 a368,264 0 1,1 0,-528"
+                ></animateMotion>
+              </circle>
+            </svg>
 
-          <h1>
-            <span class="hello">Hi, I'm</span>
-            <span class="name" data-field="name">Your Name</span>
-            <span class="role" data-field="role">Your focus</span>
-          </h1>
+            <nav class="halo-nav" aria-label="Jump to a section">
+              <a class="halo-link halo-about" href="#about">
+                <span class="halo-pip" aria-hidden="true"></span>About me
+              </a>
+              <a class="halo-link halo-skills" href="#skills">
+                <span class="halo-pip" aria-hidden="true"></span>Technical skills
+              </a>
+              <a class="halo-link halo-contact" href="#contact">
+                <span class="halo-pip" aria-hidden="true"></span>Contact
+              </a>
+            </nav>
 
-          <p class="hook" data-field="hook"></p>
-
-          <div class="actions" aria-label="Links">
-            <a class="btn btn-primary" data-link="resume" href="#">
-              Resume
-              <span class="arrow" aria-hidden="true">↓</span>
-            </a>
-            <a class="btn" data-link="github" href="#" target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-            <a class="btn" data-link="linkedin" href="#" target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
-            <button class="btn btn-ghost" id="copy-email" type="button">
-              <span class="btn-label">Copy email</span>
-              <span class="kbd" aria-hidden="true">⌘C</span>
-            </button>
+            <p class="scroll-hint">
+              <span class="hint-dive">Scroll to open the laptop <span aria-hidden="true">↓</span></span>
+              <span class="hint-flat">Scroll to selected work <span aria-hidden="true">↓</span></span>
+            </p>
           </div>
 
-          <p class="scroll-hint">
-            Scroll to dive in <span aria-hidden="true">↓</span>
-          </p>
+          <figure class="avatar">
+            <img
+              src="assets/photo.jpg"
+              alt="3D illustration of me holding a laptop"
+              width="864"
+              height="1152"
+            />
+            <!-- Live text sits inside the laptop screen in the image -->
+            <div class="screen" aria-hidden="true">
+              <div class="glow"></div>
+              <div class="term" id="term"></div>
+            </div>
+          </figure>
         </div>
-
-        <figure class="avatar">
-          <img
-            src="assets/photo.jpg"
-            alt="3D illustration of me holding a laptop"
-            width="864"
-            height="1152"
-          />
-          <!-- Live text sits inside the laptop screen in the image -->
-          <div class="screen" aria-hidden="true">
-            <div class="glow"></div>
-            <div class="term" id="term"></div>
-          </div>
-        </figure>
         </div>
 
         <!-- Laptop screen grows to the full viewport as you scroll -->

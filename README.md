@@ -29,13 +29,16 @@ terminal to stop the server.
 
 ## How the opening works
 
-On a desktop screen, the hero shows the avatar with the laptop. As you
-scroll, the camera zooms into the laptop screen and the screen grows to the
-full window. It then shows your intro and the essential links. Scroll again
-to reach the projects.
+On a desktop screen, the hero shows the avatar with the laptop inside a thin
+oval line: the halo. A small dot moves around the line. Three links sit on the
+halo: About me, Technical skills and Contact. Each one jumps to that section.
+
+As you scroll, the halo fades out and the camera zooms into the laptop screen.
+The screen grows to the full window and shows your intro and the essential
+links. Scroll again to reach the projects.
 
 On screens under 900 px wide, or when the visitor has reduced motion on, the
-zoom is off. The page shows a normal hero instead.
+zoom is off. The halo stays, and the dot stops when motion is reduced.
 
 The zoom text lives in `content.js`: `intro` is the paragraph, and the
 links come from `links`. The laptop terminal text uses `shortStatus`.

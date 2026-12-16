@@ -341,6 +341,8 @@
   const skills = $('#skills');
   const dl = document.createElement('dl');
   dl.className = 'skills';
+  dl.id = 'skills';
+  dl.setAttribute('aria-label', 'Technical skills');
   P.skills.forEach((group) => {
     const row = document.createElement('div');
     row.className = 'skill-row';
@@ -359,7 +361,7 @@
   const screenBox = $('.avatar .screen');
   const portal = $('#portal');
   const portalInner = $('.portal-inner');
-  const heroCopy = $('.hero-copy');
+  const haloUI = $('.halo-ui');
   const heroDeco = $('.hero-deco');
   const fadeOnZoom = $$('.avatar .term');
   const diveMQ = window.matchMedia(
@@ -412,9 +414,11 @@
     const out = clamp01(p / 0.16);
     fadeOnZoom.forEach((el) => (el.style.opacity = 1 - out));
     const copyOut = clamp01(p / 0.28);
-    heroCopy.style.opacity = 1 - copyOut;
-    heroCopy.style.transform = `translateY(${-24 * copyOut}px)`;
-    heroCopy.style.pointerEvents = copyOut > 0 ? 'none' : '';
+    if (haloUI) {
+      haloUI.style.opacity = 1 - copyOut;
+      haloUI.style.transform = `scale(${1 + 0.06 * copyOut})`;
+      haloUI.inert = copyOut > 0.2;
+    }
     if (heroDeco) heroDeco.style.opacity = 1 - copyOut;
 
     // Portal: grows from the laptop screen rectangle to the full viewport.
@@ -436,9 +440,11 @@
     avatar.style.transform = '';
     avatarImg.style.filter = '';
     fadeOnZoom.forEach((el) => (el.style.opacity = ''));
-    heroCopy.style.opacity = '';
-    heroCopy.style.transform = '';
-    heroCopy.style.pointerEvents = '';
+    if (haloUI) {
+      haloUI.style.opacity = '';
+      haloUI.style.transform = '';
+      haloUI.inert = false;
+    }
     if (heroDeco) heroDeco.style.opacity = '';
     portal.removeAttribute('style');
     portalInner.removeAttribute('style');
@@ -484,6 +490,15 @@
         return `<div class="${line.c}">${esc(line.t)}${caret}</div>`;
       })
       .join('');
+  }
+
+  // stop the dot that moves around the hero halo when motion is reduced
+  const runner = $('.halo-runner');
+  if (reduce && runner) {
+    const motion = $('animateMotion', runner);
+    if (motion) motion.remove();
+    runner.setAttribute('cx', '400');
+    runner.setAttribute('cy', '36');
   }
 
   if (reduce) {
