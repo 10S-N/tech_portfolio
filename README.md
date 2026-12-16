@@ -1,0 +1,80 @@
+# Portfolio
+
+A single-page portfolio. Plain HTML, CSS and JavaScript. No framework, no build step.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | Page structure. You rarely need to touch this. |
+| `styles.css` | All colors, fonts and layout. |
+| `app.js` | Fills the page with your content and runs the small effects. |
+| `content.js` | **Your text, links and projects. Edit this file.** (`intro` is the text inside the zoomed laptop screen.) |
+| `assets/photo.jpg` | Your 3D avatar. The laptop screen in it shows live text. |
+| `assets/resume.pdf` | Your resume PDF. Update this file when the resume changes. |
+
+## Test locally
+
+Pick one way:
+
+1. Double-click `index.html` to open it in a browser, or
+2. Run a small local server from this folder (use this if the browser blocks local files):
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000` in Chrome. Press `Ctrl+C` in the
+terminal to stop the server.
+
+## How the opening works
+
+On a desktop screen, the hero shows the avatar with the laptop. As you
+scroll, the camera zooms into the laptop screen and the screen grows to the
+full window. It then shows your intro and the essential links. Scroll again
+to reach the projects.
+
+On screens under 900 px wide, or when the visitor has reduced motion on, the
+zoom is off. The page shows a normal hero instead.
+
+The zoom text lives in `content.js`: `intro` is the paragraph, and the
+links come from `links`. The laptop terminal text uses `shortStatus`.
+
+## Case study popup
+
+Each project card has a "View case study" button at the bottom. It opens a
+popup with the problem, your role, key decisions, the outcome, and an
+architecture diagram built from the project's `arch` list in `content.js`.
+Each `arch` item has a `title`, a short `detail`, and optional `tags`.
+At the bottom of the popup, Previous and Next move through the other case
+studies. The Left and Right arrow keys do the same. Close the popup with
+the X button, the Esc key, or a click outside it.
+
+The top nav underlines the link for the section in view (Work, About, or
+Contact).
+
+## Checklist before you apply
+
+1. `content.js`: check `name`, `role`, `hook`, `status`, `email`, `github`, `linkedin`.
+2. Replace `assets/resume.pdf` when you update your resume.
+3. Keep each case study in 4 short parts: problem, role, decisions, outcome.
+4. Update `about` and `skills` when they change.
+5. Scroll through once on your phone.
+
+Projects live in the `projects` array. Copy one block to add a project.
+Leave `demo` or `code` empty and that button does not show. Add an `arch`
+list to show the architecture diagram in the popup.
+
+## Deploy (free)
+
+GitHub Pages: push this folder to a repo named `yourhandle.github.io`,
+then open `https://yourhandle.github.io`.
+
+Or drag the folder into Netlify Drop.
+
+## Next version ideas
+
+- Short screen-recording clips for each project.
+- A scene where the avatar reacts to the cursor.
+- Share image (`og:image`) once the site has a public URL.
+- Project pages instead of one long page.

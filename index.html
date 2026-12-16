@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio</title>
+    <meta
+      name="description"
+      content="Portfolio: projects, background, and how to get in touch."
+    />
+    <meta name="theme-color" content="#fbf5ec" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Portfolio" />
+    <meta
+      property="og:description"
+      content="Portfolio: projects, background, and how to get in touch."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Portfolio" />
+    <meta
+      name="twitter:description"
+      content="Portfolio: projects, background, and how to get in touch."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23f0502a'/></svg>"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="nav-name" href="#top">
+        <span class="dot" aria-hidden="true"></span>
+        <span data-field="name">Your Name</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a class="nav-cta" href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="dive" id="top">
+        <div class="dive-stage">
+        <div class="hero">
+        <div class="hero-deco" aria-hidden="true">
+          <span class="deco deco-sun"></span>
+          <span class="deco deco-grape"></span>
+          <span class="deco deco-mint"></span>
+          <span class="deco deco-pink"></span>
+          <svg class="deco deco-sparkle" viewBox="0 0 100 100">
+            <path d="M50 0c5 28 22 45 50 50-28 5-45 22-50 50C45 72 28 55 0 50 28 45 45 28 50 0Z" />
+          </svg>
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="live" aria-hidden="true"></span>
+            <span data-field="status"></span>
+          </p>
+
+          <h1>
+            <span class="hello">Hi, I'm</span>
+            <span class="name" data-field="name">Your Name</span>
+            <span class="role" data-field="role">Your focus</span>
+          </h1>
+
+          <p class="hook" data-field="hook"></p>
+
+          <div class="actions" aria-label="Links">
+            <a class="btn btn-primary" data-link="resume" href="#">
+              Resume
+              <span class="arrow" aria-hidden="true">↓</span>
+            </a>
+            <a class="btn" data-link="github" href="#" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            <a class="btn" data-link="linkedin" href="#" target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+            <button class="btn btn-ghost" id="copy-email" type="button">
+              <span class="btn-label">Copy email</span>
+              <span class="kbd" aria-hidden="true">⌘C</span>
+            </button>
+          </div>
+
+          <p class="scroll-hint">
+            Scroll to dive in <span aria-hidden="true">↓</span>
+          </p>
+        </div>
+
+        <figure class="avatar">
+          <img
+            src="assets/photo.jpg"
+            alt="3D illustration of me holding a laptop"
+            width="864"
+            height="1152"
+          />
+          <!-- Live text sits inside the laptop screen in the image -->
+          <div class="screen" aria-hidden="true">
+            <div class="glow"></div>
+            <div class="term" id="term"></div>
+          </div>
+          <figcaption class="sticky">
+            <strong>PS</strong> the laptop is real<br />
+            the person is AI.
+          </figcaption>
+        </figure>
+        </div>
+
+        <!-- Laptop screen grows to the full viewport as you scroll -->
+        <div class="portal" id="portal">
+          <div class="glow"></div>
+          <div class="portal-inner">
+            <p class="portal-kicker">Hi, I'm</p>
+            <h2 class="portal-name" data-field="name"></h2>
+            <p class="portal-intro" data-field="intro"></p>
+            <p class="portal-label">Essential direct links</p>
+            <div class="actions">
+              <a class="btn btn-primary" data-dive="resume" href="assets/resume.pdf">
+                Resume PDF <span aria-hidden="true">↓</span>
+              </a>
+              <a class="btn" data-dive="github" href="#" target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+              <a class="btn" data-dive="linkedin" href="#" target="_blank" rel="noreferrer">
+                LinkedIn
+              </a>
+              <a class="btn" data-dive="email" href="#">
+                Contact <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <a class="portal-next" href="#work">
+              Featured projects <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <section class="section" id="work">
+        <div class="section-head">
+          <h2>Selected work</h2>
+        </div>
+        <div class="grid" id="projects"></div>
+      </section>
+
+      <section class="section about" id="about">
+        <div class="about-copy">
+          <div class="section-head">
+            <h2>About</h2>
+          </div>
+          <div id="about-body"></div>
+        </div>
+        <div class="skills" id="skills" aria-label="Skills"></div>
+      </section>
+
+      <section class="section contact" id="contact">
+        <h2>Say hello</h2>
+        <div class="actions">
+          <a class="btn btn-primary" id="email-link" href="#">Email me</a>
+          <button class="btn" id="copy-email-2" type="button">
+            <span class="btn-label">Copy email</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span data-field="name"></span>
+      <span class="footer-meta">Built by hand · no framework · no build step</span>
+    </footer>
+
+    <!-- Step 04: case study popup with architecture diagram -->
+    <dialog class="modal" id="case-modal" aria-labelledby="modal-title">
+      <div class="modal-bar">
+        <span class="modal-bar-label">Case study</span>
+        <button class="modal-close" type="button" aria-label="Close case study">×</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </dialog>
+
+    <script src="content.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
