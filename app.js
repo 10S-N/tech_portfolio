@@ -465,19 +465,30 @@
     syncMode();
   }
 
+  // the "Zoom in" cue on the laptop scrolls straight to the zoomed screen
+  const zoomCue = $('.zoom-cue');
+  if (zoomCue && dive) {
+    zoomCue.addEventListener('click', () => {
+      if (!document.body.classList.contains('dive-on')) return;
+      const range = dive.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: dive.offsetTop + range, behavior: 'smooth' });
+    });
+  }
+
   /* ---------- laptop screen typewriter ---------- */
   const term = $('#term');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const shipped = P.projects.filter((p) => !p.status).length;
   const inProgress = P.projects.filter((p) => p.status).length;
   const countLine = `${shipped} shipped${inProgress ? ` · ${inProgress} in progress` : ''}`;
-  const lines = [
+  const words =
+    P.laptopWords && P.laptopWords.length ? P.laptopWords : ['building with Python'];
+  const fixed = [
     { t: 'whoami', c: 'cmd' },
     { t: P.name, c: 'out' },
     { t: 'ls projects/', c: 'cmd' },
     { t: countLine, c: 'out' },
-    { t: 'cat status.txt', c: 'cmd' },
-    { t: P.shortStatus || P.status, c: 'out' },
+    { t: 'cat now.txt', c: 'cmd' },
   ];
 
   function paint(shown) {
@@ -497,44 +508,72 @@
   if (reduce && runner) {
     const motion = $('animateMotion', runner);
     if (motion) motion.remove();
-    runner.setAttribute('cx', '400');
-    runner.setAttribute('cy', '36');
+    runner.setAttribute('cx', '134');
+    runner.setAttribute('cy', '117');
   }
 
   if (reduce) {
-    paint(lines);
+    paint(fixed.concat([{ t: words[0], c: 'out' }]));
     return;
   }
 
+  // type the fixed lines once, then cycle the last line through the words
+  const buffer = [];
   let li = 0;
   let ci = 0;
   paint([]);
-  const buffer = [];
-  function tick() {
-    if (li >= lines.length) {
-      setTimeout(() => {
-        buffer.length = 0;
-        li = 0;
-        ci = 0;
-        term.innerHTML = '';
-        tick();
-      }, 3200);
+
+  function typeFixed() {
+    if (li >= fixed.length) {
+      setTimeout(wordTick, 420);
       return;
     }
-    const line = lines[li];
+    const line = fixed[li];
     const prefix = line.c === 'cmd' ? '$ ' : '';
     ci += 1;
     const shown = buffer.slice();
     shown[li] = { t: prefix + line.t.slice(0, ci), c: line.c };
     paint(shown);
     if (ci < line.t.length) {
-      setTimeout(tick, line.c === 'cmd' ? 55 : 16);
+      setTimeout(typeFixed, line.c === 'cmd' ? 55 : 16);
     } else {
       buffer[li] = { t: prefix + line.t, c: line.c };
       li += 1;
       ci = 0;
-      setTimeout(tick, line.c === 'cmd' ? 420 : 220);
+      setTimeout(typeFixed, line.c === 'cmd' ? 420 : 220);
     }
   }
-  setTimeout(tick, 600);
+
+  let wordIndex = 0;
+  let wci = 0;
+  let wmode = 'type';
+
+  function wordTick() {
+    const word = words[wordIndex];
+    if (wmode === 'type') {
+      wci += 1;
+      paint(buffer.concat([{ t: word.slice(0, wci), c: 'out' }]));
+      if (wci < word.length) {
+        setTimeout(wordTick, 40);
+      } else {
+        wmode = 'hold';
+        setTimeout(() => {
+          wmode = 'erase';
+          wordTick();
+        }, 2200);
+      }
+    } else {
+      wci -= 1;
+      paint(buffer.concat([{ t: word.slice(0, Math.max(0, wci)), c: 'out' }]));
+      if (wci > 0) {
+        setTimeout(wordTick, 18);
+      } else {
+        wordIndex = (wordIndex + 1) % words.length;
+        wmode = 'type';
+        setTimeout(wordTick, 320);
+      }
+    }
+  }
+
+  setTimeout(typeFixed, 600);
 })();

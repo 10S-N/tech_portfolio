@@ -63,7 +63,7 @@
         </div>
         <div class="halo">
           <div class="halo-ui">
-            <!-- Thin oval line with a dot that moves around it -->
+            <!-- Half oval line (a halo) with a dot that moves around it -->
             <svg
               class="halo-ring"
               viewBox="0 0 800 600"
@@ -71,12 +71,12 @@
               aria-hidden="true"
               focusable="false"
             >
-              <ellipse class="halo-track" cx="400" cy="300" rx="368" ry="264"></ellipse>
+              <path class="halo-track" d="M32,300 A368,264 0 0 1 768,300"></path>
               <circle class="halo-runner" r="7">
                 <animateMotion
-                  dur="16s"
+                  dur="14s"
                   repeatCount="indefinite"
-                  path="M400,36 a368,264 0 1,1 0,528 a368,264 0 1,1 0,-528"
+                  path="M32,300 A368,264 0 0 1 768,300 A368,264 0 0 0 32,300"
                 ></animateMotion>
               </circle>
             </svg>
@@ -93,6 +93,17 @@
               </a>
             </nav>
 
+            <button class="zoom-cue" type="button" aria-label="Zoom into the laptop">
+              <span class="zoom-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                  <path d="M15.5 15.5 21 21"></path>
+                  <path d="M7.5 10.5h6M10.5 7.5v6"></path>
+                </svg>
+              </span>
+              <span>Zoom in</span>
+            </button>
+
             <p class="scroll-hint">
               <span class="hint-dive">Scroll to open the laptop <span aria-hidden="true">↓</span></span>
               <span class="hint-flat">Scroll to selected work <span aria-hidden="true">↓</span></span>
@@ -101,7 +112,7 @@
 
           <figure class="avatar">
             <img
-              src="assets/photo.jpg"
+              src="assets/photo.png"
               alt="3D illustration of me holding a laptop"
               width="864"
               height="1152"

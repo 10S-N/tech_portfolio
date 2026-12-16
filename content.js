@@ -11,7 +11,14 @@ window.PORTFOLIO = {
   intro:
     "I build data-driven products, full-stack applications, and reliable technical solutions. Blending engineering, data analysis, and product thinking.",
   status: "UT Austin Informatics '29",
-  shortStatus: "open to SWE internships", // shown in the laptop terminal
+  // Short phrases that type, pause and change on the laptop screen.
+  laptopWords: [
+    "building with Python",
+    "analysing data",
+    "designing products",
+    "exploring ethical AI",
+    "always learning"
+  ],
 
   links: {
     resume: "assets/resume.pdf",

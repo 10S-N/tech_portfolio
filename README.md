@@ -10,7 +10,7 @@ A single-page portfolio. Plain HTML, CSS and JavaScript. No framework, no build 
 | `styles.css` | All colors, fonts and layout. |
 | `app.js` | Fills the page with your content and runs the small effects. |
 | `content.js` | **Your text, links and projects. Edit this file.** (`intro` is the text inside the zoomed laptop screen.) |
-| `assets/photo.jpg` | Your 3D avatar. The laptop screen in it shows live text. |
+| `assets/photo.png` | Your 3D avatar as a cutout with no background. The laptop screen in it shows live text. |
 | `assets/resume.pdf` | Your resume PDF. Update this file when the resume changes. |
 
 ## Test locally
@@ -30,8 +30,10 @@ terminal to stop the server.
 ## How the opening works
 
 On a desktop screen, the hero shows the avatar with the laptop inside a thin
-oval line: the halo. A small dot moves around the line. Three links sit on the
-halo: About me, Technical skills and Contact. Each one jumps to that section.
+half oval line: the halo. A small dot moves along the line. Three links sit on
+the halo: About me on the left, Technical skills at the top and Contact on
+the right. Each one jumps to that section and grows on hover. A small
+"Zoom in" button sits on the laptop and scrolls straight to the zoomed screen.
 
 As you scroll, the halo fades out and the camera zooms into the laptop screen.
 The screen grows to the full window and shows your intro and the essential
@@ -41,7 +43,8 @@ On screens under 900 px wide, or when the visitor has reduced motion on, the
 zoom is off. The halo stays, and the dot stops when motion is reduced.
 
 The zoom text lives in `content.js`: `intro` is the paragraph, and the
-links come from `links`. The laptop terminal text uses `shortStatus`.
+links come from `links`. The laptop terminal types the project counts, then
+cycles through the short phrases in `laptopWords`.
 
 ## Case study popup
 
