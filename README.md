@@ -30,22 +30,26 @@ terminal to stop the server.
 ## How the opening works
 
 On a desktop screen, the hero shows a large avatar with the laptop inside a
-thin half oval line: the halo. The avatar floats a little, tilts in 3D toward
-the pointer and blinks its eyes. A small dot moves along the line. Three links
+thin half oval line: the halo. The avatar floats, turns in 3D toward the
+pointer and blinks its eyes. A small dot moves along the line. Three links
 sit on the halo: About me on the left, Technical skills at the top and Contact
-on the right. Each one jumps to that section and grows on hover. A small
-"Zoom in" button sits on the laptop and scrolls straight to the zoomed screen.
+on the right. Each link enlarges on hover and opens its own page inside the
+laptop. A small "Zoom in" button sits on the laptop and scrolls straight to
+the zoomed screen.
 
-As you scroll, the halo fades out and the camera zooms into the laptop screen.
-The screen grows to the full window and shows your intro and the essential
-links. Scroll again to reach the projects.
+As you scroll, the halo fades out and only the laptop screen grows to fill
+the window. The avatar stays still behind it. The screen has four separate
+pages: Home, About me, Technical skills and Contact. Use the tabs at the top
+of the screen to switch pages. Scroll again to reach the My work section.
 
 On screens under 900 px wide, or when the visitor has reduced motion on, the
-zoom is off. The halo stays, and the dot stops when motion is reduced.
+zoom is off. The halo stays, and the dot stops when motion is reduced. The
+laptop pages open as a full-screen overlay instead.
 
-The zoom text lives in `content.js`: `intro` is the paragraph, and the
-links come from `links`. The laptop screen has no words on it. It is a dark
-screen with a soft glow, and scrolling opens it into the intro.
+The text on the laptop pages lives in `content.js`: `intro`, `about` and
+`skills`. `about` can contain small HTML spans so key words get their own
+fonts. The laptop screen itself has no words on it. It is a dark screen with
+a soft glow, and scrolling opens it into the Home page.
 
 ## Case study popup
 
@@ -57,8 +61,8 @@ At the bottom of the popup, Previous and Next move through the other case
 studies. The Left and Right arrow keys do the same. Close the popup with
 the X button, the Esc key, or a click outside it.
 
-The top nav underlines the link for the section in view (Work, About, or
-Contact).
+The top nav underlines the current page (Work, About, or Contact). The X
+button at the top right of the laptop closes it.
 
 ## Checklist before you apply
 

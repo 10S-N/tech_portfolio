@@ -32,7 +32,7 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23f0502a'/></svg>"
     />
     <!-- ?v= bumps the file address so browsers do not reuse an old cached copy -->
-    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="styles.css?v=6" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -43,9 +43,9 @@
         <span data-field="name">Your Name</span>
       </a>
       <nav class="nav-links" aria-label="Sections">
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a class="nav-cta" href="#contact">Contact</a>
+        <a href="#work" data-nav="work">Work</a>
+        <a href="#about" data-nav="about" data-page-link="about">About</a>
+        <a class="nav-cta" href="#contact" data-nav="contact" data-page-link="contact">Contact</a>
       </nav>
     </header>
 
@@ -83,13 +83,13 @@
             </svg>
 
             <nav class="halo-nav" aria-label="Jump to a section">
-              <a class="halo-link halo-about" href="#about">
+              <a class="halo-link halo-about" href="#about" data-page-link="about">
                 <span class="halo-pip" aria-hidden="true"></span>About me
               </a>
-              <a class="halo-link halo-skills" href="#skills">
+              <a class="halo-link halo-skills" href="#skills" data-page-link="skills">
                 <span class="halo-pip" aria-hidden="true"></span>Technical skills
               </a>
-              <a class="halo-link halo-contact" href="#contact">
+              <a class="halo-link halo-contact" href="#contact" data-page-link="contact">
                 <span class="halo-pip" aria-hidden="true"></span>Contact
               </a>
             </nav>
@@ -112,6 +112,7 @@
           </div>
 
           <figure class="avatar">
+            <span class="avatar-shadow" aria-hidden="true"></span>
             <div class="avatar-tilt">
               <div class="avatar-3d">
                 <img
@@ -176,30 +177,71 @@
         </div>
 
         <!-- Laptop screen grows to the full viewport as you scroll -->
-        <div class="portal" id="portal">
+        <div class="portal" id="portal" inert>
           <div class="glow"></div>
           <div class="portal-inner">
-            <p class="portal-kicker">Hi, I'm</p>
-            <h2 class="portal-name" data-field="name"></h2>
-            <p class="portal-intro" data-field="intro"></p>
-            <p class="portal-label">Essential direct links</p>
-            <div class="actions">
-              <a class="btn btn-primary" data-dive="resume" href="assets/resume.pdf">
-                Resume PDF <span aria-hidden="true">↓</span>
-              </a>
-              <a class="btn" data-dive="github" href="#" target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-              <a class="btn" data-dive="linkedin" href="#" target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-              <a class="btn" data-dive="email" href="#">
-                Contact <span aria-hidden="true">↗</span>
-              </a>
+            <header class="portal-bar">
+              <span class="portal-brand">
+                <span class="dot" aria-hidden="true"></span>
+                <span data-field="name"></span>
+              </span>
+              <nav class="portal-tabs" aria-label="Laptop pages">
+                <button class="portal-tab is-active" type="button" data-page="home">Home</button>
+                <button class="portal-tab" type="button" data-page="about">About me</button>
+                <button class="portal-tab" type="button" data-page="skills">Technical skills</button>
+                <button class="portal-tab" type="button" data-page="contact">Contact</button>
+              </nav>
+              <button class="portal-exit" type="button" aria-label="Close laptop" title="Close laptop">×</button>
+            </header>
+
+            <div class="portal-pages">
+              <section class="portal-page is-active" data-page="home" aria-label="Home">
+                <p class="portal-kicker">Hi, I'm</p>
+                <h2 class="portal-name" data-field="name"></h2>
+                <p class="portal-intro" data-field="intro"></p>
+                <p class="portal-label">Essential direct links</p>
+                <div class="actions">
+                  <a class="btn btn-primary" data-dive="resume" href="assets/resume.pdf">
+                    Resume PDF <span aria-hidden="true">↓</span>
+                  </a>
+                  <a class="btn" data-dive="github" href="#" target="_blank" rel="noreferrer">
+                    GitHub
+                  </a>
+                  <a class="btn" data-dive="linkedin" href="#" target="_blank" rel="noreferrer">
+                    LinkedIn
+                  </a>
+                  <a class="btn" data-dive="email" href="#">
+                    Email <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+                <a class="portal-next" href="#work">
+                  My work <span aria-hidden="true">↓</span>
+                </a>
+              </section>
+
+              <section class="portal-page" data-page="about" aria-label="About me" hidden>
+                <p class="portal-kicker">About me</p>
+                <div class="about-body" id="about-body"></div>
+              </section>
+
+              <section class="portal-page" data-page="skills" aria-label="Technical skills" hidden>
+                <p class="portal-kicker">Technical skills</p>
+                <h3 class="portal-title">What I work with</h3>
+                <div id="skills"></div>
+              </section>
+
+              <section class="portal-page" data-page="contact" aria-label="Contact" hidden>
+                <p class="portal-kicker">Contact</p>
+                <h3 class="portal-title">Say hello</h3>
+                <p class="contact-line">Open to internships, research and collaborations. Email is the fastest way to reach me.</p>
+                <div class="actions">
+                  <a class="btn btn-primary" id="email-link" href="#">Email me</a>
+                  <button class="btn" id="copy-email-2" type="button">
+                    <span class="btn-label">Copy email</span>
+                  </button>
+                </div>
+              </section>
             </div>
-            <a class="portal-next" href="#work">
-              Featured projects <span aria-hidden="true">↓</span>
-            </a>
           </div>
         </div>
         </div>
@@ -212,25 +254,6 @@
         <div class="grid" id="projects"></div>
       </section>
 
-      <section class="section about" id="about">
-        <div class="about-copy">
-          <div class="section-head">
-            <h2>About</h2>
-          </div>
-          <div id="about-body"></div>
-        </div>
-        <div class="skills" id="skills" aria-label="Skills"></div>
-      </section>
-
-      <section class="section contact" id="contact">
-        <h2>Say hello</h2>
-        <div class="actions">
-          <a class="btn btn-primary" id="email-link" href="#">Email me</a>
-          <button class="btn" id="copy-email-2" type="button">
-            <span class="btn-label">Copy email</span>
-          </button>
-        </div>
-      </section>
     </main>
 
     <footer class="footer">
@@ -247,7 +270,7 @@
       <div class="modal-body" id="modal-body"></div>
     </dialog>
 
-    <script src="content.js?v=4"></script>
-    <script src="app.js?v=4"></script>
+    <script src="content.js?v=6"></script>
+    <script src="app.js?v=6"></script>
   </body>
 </html>

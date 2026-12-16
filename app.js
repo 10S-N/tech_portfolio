@@ -286,55 +286,154 @@
     if (closeBtn) closeBtn.addEventListener('click', closeCase);
   }
 
-  /* ---------- nav: mark the section in view ---------- */
-  const navLinks = $$('.nav-links a[href^="#"]');
-  const navTargets = navLinks
-    .map((a) => $(a.getAttribute('href')))
-    .filter(Boolean);
-  let navQueued = false;
+  /* ---------- laptop pages ---------- */
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const ease = (t) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  const portal = $('#portal');
+  const portalInner = $('.portal-inner');
+  const portalPages = $$('.portal-page');
+  const portalTabs = $$('.portal-tab');
+  const portalExit = $('.portal-exit');
+  const portalScroller = $('.portal-pages');
+  const dive = $('.dive');
+  const stage = $('.dive-stage');
+  const avatar = $('.avatar');
+  const screenBox = $('.avatar .screen');
+  const haloUI = $('.halo-ui');
+  const heroDeco = $('.hero-deco');
+  const workSection = $('#work');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const diveMQ = window.matchMedia(
+    '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
+  );
+  const ZOOM = 0.5; // part of the dive scroll used for the zoom; the rest holds the screen
+  const navLinks = $$('.nav-links a[data-nav]');
+
+  let activePage = 'home';
 
   function markNav() {
-    navQueued = false;
-    const probe = window.scrollY + window.innerHeight * 0.4;
     let current = '';
-    navTargets.forEach((el) => {
-      if (el.getBoundingClientRect().top + window.scrollY <= probe) {
-        current = el.id;
+    let workInView = false;
+    if (workSection) {
+      const r = workSection.getBoundingClientRect();
+      workInView = r.top <= window.innerHeight * 0.45 && r.bottom > window.innerHeight * 0.45;
+    }
+    if (document.body.classList.contains('laptop-open')) {
+      if (activePage === 'about') current = 'about';
+      else if (activePage === 'contact') current = 'contact';
+    } else if (workInView) {
+      current = 'work';
+    } else if (document.body.classList.contains('dive-on') && dive) {
+      const range = dive.offsetHeight - window.innerHeight;
+      const p = range > 0 ? clamp01(-dive.getBoundingClientRect().top / range) : 0;
+      if (p > 0.55) {
+        if (activePage === 'about') current = 'about';
+        else if (activePage === 'contact') current = 'contact';
       }
-    });
-    if (
-      window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 2
-    ) {
-      current = 'contact';
     }
     navLinks.forEach((a) => {
-      const on = a.getAttribute('href') === `#${current}`;
+      const on = a.dataset.nav === current;
       a.classList.toggle('is-active', on);
       if (on) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
     });
   }
 
-  if (navLinks.length) {
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (navQueued) return;
-        navQueued = true;
-        requestAnimationFrame(markNav);
-      },
-      { passive: true }
-    );
-    window.addEventListener('resize', markNav);
+  function showPage(name) {
+    const known = portalPages.some((pg) => pg.dataset.page === name);
+    activePage = known ? name : 'home';
+    portalPages.forEach((pg) => {
+      const on = pg.dataset.page === activePage;
+      pg.classList.toggle('is-active', on);
+      pg.hidden = !on;
+    });
+    portalTabs.forEach((tab) => {
+      const on = tab.dataset.page === activePage;
+      tab.classList.toggle('is-active', on);
+      if (on) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+    if (portalScroller) portalScroller.scrollTop = 0;
     markNav();
   }
 
+  function openLaptop(name) {
+    showPage(name || 'home');
+    if (document.body.classList.contains('dive-on') && dive) {
+      const range = dive.offsetHeight - window.innerHeight;
+      window.scrollTo({
+        top: dive.offsetTop + range,
+        behavior: reduce ? 'auto' : 'smooth',
+      });
+    } else if (portal) {
+      portal.removeAttribute('style');
+      portalInner.removeAttribute('style');
+      document.body.classList.add('laptop-open');
+      portal.inert = false;
+      markNav();
+    }
+  }
+
+  function closeLaptop() {
+    if (document.body.classList.contains('dive-on')) {
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    } else if (portal) {
+      document.body.classList.remove('laptop-open');
+      portal.inert = true;
+      showPage('home');
+      markNav();
+    }
+  }
+
+  if (portal && portalTabs.length) {
+    portalTabs.forEach((tab) => {
+      tab.addEventListener('click', () => showPage(tab.dataset.page));
+    });
+    if (portalExit) portalExit.addEventListener('click', closeLaptop);
+
+    $$('[data-page-link]').forEach((link) => {
+      link.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        openLaptop(link.dataset.pageLink);
+      });
+    });
+
+    const portalNext = $('.portal-next');
+    if (portalNext) {
+      portalNext.addEventListener('click', (ev) => {
+        if (document.body.classList.contains('dive-on')) return;
+        ev.preventDefault();
+        document.body.classList.remove('laptop-open');
+        portal.inert = true;
+        showPage('home');
+        if (workSection) workSection.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      });
+    }
+  }
+
+  let navQueued = false;
+  function queueNav() {
+    if (navQueued) return;
+    navQueued = true;
+    requestAnimationFrame(() => {
+      navQueued = false;
+      markNav();
+    });
+  }
+  window.addEventListener('scroll', queueNav, { passive: true });
+  window.addEventListener('resize', queueNav);
+  window.addEventListener('hashchange', queueNav);
+
   /* ---------- about + skills ---------- */
   const about = $('#about-body');
-  P.about.forEach((text) => {
+  P.about.forEach((text, i) => {
     const p = document.createElement('p');
-    p.textContent = text;
+    if (i === 0) p.className = 'about-lead';
+    // content.js may use small spans, so key words can pop with their own fonts
+    p.innerHTML = text;
     about.appendChild(p);
   });
 
@@ -353,26 +452,11 @@
   });
   skills.replaceWith(dl);
 
-  /* ---------- scroll dive: zoom into the laptop screen ---------- */
-  const dive = $('.dive');
-  const stage = $('.dive-stage');
-  const avatar = $('.avatar');
-  const avatarImg = $('.avatar img');
-  const screenBox = $('.avatar .screen');
-  const portal = $('#portal');
-  const portalInner = $('.portal-inner');
-  const haloUI = $('.halo-ui');
-  const heroDeco = $('.hero-deco');
-  const diveMQ = window.matchMedia(
-    '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
-  );
-  const ZOOM = 0.5; // part of the dive scroll used for the zoom; the rest holds the screen
+  showPage('home');
 
-  const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  const ease = (t) =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const lerp = (a, b, t) => a + (b - a) * t;
+  /* ---------- scroll dive: zoom into the laptop screen ---------- */
   const geo = { ready: false };
+  let wasDeep = false;
 
   function measure() {
     if (!dive || !portal || !diveMQ.matches) {
@@ -393,11 +477,6 @@
     geo.sh = r.height;
     geo.vw = window.innerWidth;
     geo.vh = window.innerHeight;
-    geo.cx = geo.sx + r.width / 2;
-    geo.cy = geo.sy + r.height / 2;
-    geo.scale = Math.max(geo.vw / r.width, geo.vh / r.height) * 1.02;
-    geo.tx = geo.vw / 2 - geo.cx;
-    geo.ty = geo.vh / 2 - geo.cy;
     geo.ready = true;
     update();
   }
@@ -408,10 +487,9 @@
     const p = clamp01(-dive.getBoundingClientRect().top / range);
     const e = ease(clamp01(p / ZOOM));
 
-    // Camera: move and scale the avatar so the laptop screen fills the view.
+    // Only the laptop screen grows: the avatar stays still while the screen
+    // rectangle expands until it fills the viewport.
     avatar.classList.toggle('is-zooming', p > 0.004);
-    avatar.style.transform = `translate(${geo.tx * e}px, ${geo.ty * e}px) scale(${1 + (geo.scale - 1) * e})`;
-    avatarImg.style.filter = `blur(${(5 * e).toFixed(2)}px)`;
 
     const copyOut = clamp01(p / 0.28);
     if (haloUI) {
@@ -430,32 +508,47 @@
 
     const c = ease(clamp01((p - 0.42) / 0.26));
     portalInner.style.opacity = c;
-    portalInner.style.transform = `translate(-50%, -50%) translateY(${(1 - c) * 14}px)`;
+    portalInner.style.transform = `translateY(${(1 - c) * 14}px)`;
     portal.style.pointerEvents = c > 0.5 ? 'auto' : 'none';
     portal.inert = c <= 0.5;
+
+    if (p > 0.25) wasDeep = true;
+    if (p < 0.002 && wasDeep) {
+      wasDeep = false;
+      showPage('home');
+    }
   }
 
   function resetDive() {
     geo.ready = false;
+    wasDeep = false;
     avatar.classList.remove('is-zooming', 'is-measuring');
     avatar.style.transform = '';
-    avatarImg.style.filter = '';
     if (haloUI) {
       haloUI.style.opacity = '';
       haloUI.style.transform = '';
       haloUI.inert = false;
     }
     if (heroDeco) heroDeco.style.opacity = '';
-    portal.removeAttribute('style');
-    portalInner.removeAttribute('style');
-    portal.inert = true;
+    if (!document.body.classList.contains('laptop-open')) {
+      portal.removeAttribute('style');
+      portalInner.removeAttribute('style');
+      portal.inert = true;
+    }
   }
 
   if (dive && portal && stage) {
     const syncMode = () => {
-      document.body.classList.toggle('dive-on', diveMQ.matches);
-      if (diveMQ.matches) measure();
-      else resetDive();
+      const on = diveMQ.matches;
+      document.body.classList.toggle('dive-on', on);
+      if (on) {
+        document.body.classList.remove('laptop-open');
+        measure();
+      } else {
+        resetDive();
+        if (document.body.classList.contains('laptop-open')) portal.inert = false;
+      }
+      markNav();
     };
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', measure);
@@ -475,10 +568,10 @@
     });
   }
 
-  /* ---------- avatar: idle blink and 3D pointer tilt ---------- */
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---------- avatar: idle blink and 3D pointer movement ---------- */
   const face3d = $('.avatar-3d');
   const lids = $('.lids');
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   // stop the dot that moves around the hero halo when motion is reduced
   const runner = $('.halo-runner');
@@ -512,30 +605,49 @@
   }
 
   const tiltWrap = $('.avatar-tilt');
-  const haloBox = $('.halo');
-  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (tiltWrap && haloBox && !reduce && canHover) {
-    let frame = 0;
-    let nx = 0;
-    let ny = 0;
-    const paintTilt = () => {
-      frame = 0;
-      tiltWrap.style.transform = `rotateY(${(nx * 7).toFixed(2)}deg) rotateX(${(-ny * 5).toFixed(2)}deg)`;
+  const tiltShadow = $('.avatar-shadow');
+  if (tiltWrap && avatar && !reduce && canHover) {
+    let tx = 0; // target turn, -1..1 from the cursor
+    let ty = 0;
+    let cx = 0; // smoothed turn
+    let cy = 0;
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      if (avatar.classList.contains('is-zooming')) return;
+      cx += (tx - cx) * 0.14;
+      cy += (ty - cy) * 0.14;
+      const dx = Math.abs(tx - cx);
+      const dy = Math.abs(ty - cy);
+      tiltWrap.style.transform =
+        `rotateY(${(cx * 18).toFixed(2)}deg) rotateX(${(-cy * 11).toFixed(2)}deg) ` +
+        `rotateZ(${(cx * -2.4).toFixed(2)}deg) ` +
+        `translate3d(${(cx * 9).toFixed(2)}px, ${(cy * 4).toFixed(2)}px, 0) ` +
+        `scale(${(1.015 + Math.abs(cx) * 0.008).toFixed(3)})`;
+      if (tiltShadow) {
+        tiltShadow.style.transform =
+          `translate(${(-cx * 16).toFixed(2)}px, ${(4 - cy * 4).toFixed(2)}px) ` +
+          `scale(${(1 + Math.abs(cx) * 0.08).toFixed(3)})`;
+      }
+      if (dx > 0.001 || dy > 0.001) raf = requestAnimationFrame(paint);
+    };
+    const kick = () => {
+      if (!raf && !avatar.classList.contains('is-zooming')) raf = requestAnimationFrame(paint);
     };
     window.addEventListener(
       'pointermove',
       (ev) => {
-        const r = haloBox.getBoundingClientRect();
-        nx = Math.max(-1, Math.min(1, (ev.clientX - (r.left + r.width / 2)) / (r.width * 0.72)));
-        ny = Math.max(-1, Math.min(1, (ev.clientY - (r.top + r.height / 2)) / (r.height * 0.72)));
-        if (!frame) frame = requestAnimationFrame(paintTilt);
+        if (avatar.classList.contains('is-zooming')) return;
+        tx = Math.max(-1, Math.min(1, (ev.clientX / window.innerWidth - 0.5) * 2));
+        ty = Math.max(-1, Math.min(1, (ev.clientY / window.innerHeight - 0.5) * 2));
+        kick();
       },
       { passive: true }
     );
     document.addEventListener('pointerleave', () => {
-      nx = 0;
-      ny = 0;
-      paintTilt();
+      tx = 0;
+      ty = 0;
+      kick();
     });
   }
 })();

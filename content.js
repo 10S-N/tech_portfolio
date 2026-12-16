@@ -19,8 +19,9 @@ window.PORTFOLIO = {
     email: "saranyanandanavanam960@gmail.com"
   },
 
+  /* HTML tags are allowed here so key words can pop with their own fonts. */
   about: [
-    "Hey there! I'm a UT Austin student building thoughtful, data-driven solutions with Python, SQL, and a curiosity for ethical AI.",
+    "Hi, I'm Saranya — an <span class=\"pop pop-analytical\">analytical</span> and <span class=\"pop pop-creative\">creative</span> thinker studying <span class=\"pop pop-informatics\">Informatics</span> at UT Austin.",
     "Whether I'm exploring health-tech, cybersecurity, or everyday product ideas, I care most about making technology that feels human, reliable, and genuinely useful."
   ],
 
