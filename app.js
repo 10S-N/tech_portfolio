@@ -361,7 +361,7 @@
   const portalInner = $('.portal-inner');
   const heroCopy = $('.hero-copy');
   const heroDeco = $('.hero-deco');
-  const fadeOnZoom = $$('.avatar .sticky, .avatar .term');
+  const fadeOnZoom = $$('.avatar .term');
   const diveMQ = window.matchMedia(
     '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
   );

@@ -385,23 +385,6 @@ h1 .role {
 }
 @keyframes blink { 50% { opacity: 0; } }
 
-.sticky {
-  position: absolute;
-  right: -14px;
-  bottom: 34px;
-  transform: rotate(-4deg);
-  background: #ffe37a;
-  color: #3f2f12;
-  border-radius: 3px;
-  padding: 12px 14px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  line-height: 1.6;
-  box-shadow: 0 10px 22px rgba(80, 55, 35, 0.16);
-  max-width: 190px;
-}
-.sticky strong { color: var(--accent-ink); letter-spacing: 0.06em; }
-
 /* ---------- dive: zoom into the laptop screen on scroll ---------- */
 body.dive-on .dive { height: 260vh; }
 
@@ -427,8 +410,7 @@ body.dive-on .avatar { transform-origin: 49.925% 73.55%; }
 .avatar { will-change: transform; }
 body.dive-on .hero-copy,
 body.dive-on .avatar img,
-body.dive-on .avatar .term,
-body.dive-on .avatar .sticky { will-change: opacity, transform, filter; }
+body.dive-on .avatar .term { will-change: opacity, transform, filter; }
 
 .portal {
   display: none;
@@ -1046,7 +1028,6 @@ html:has(dialog.modal[open]) { overflow: hidden; }
     padding-top: 96px;
   }
   .avatar { order: -1; width: min(100%, 360px); }
-  .sticky { right: 4px; bottom: 18px; font-size: 9.5px; }
   .grid { grid-template-columns: 1fr; }
   .about { grid-template-columns: 1fr; gap: 36px; }
   .nav-links { gap: 16px; font-size: 14px; }
