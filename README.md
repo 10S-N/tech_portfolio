@@ -10,7 +10,7 @@ A single-page portfolio. Plain HTML, CSS and JavaScript. No framework, no build 
 | `styles.css` | All colors, fonts and layout. |
 | `app.js` | Fills the page with your content and runs the small effects. |
 | `content.js` | **Your text, links and projects. Edit this file.** (`intro` is the text inside the zoomed laptop screen.) |
-| `assets/photo.png` | Your 3D avatar as a cutout with no background. The laptop screen in it shows live text. |
+| `assets/photo.png` | Your 3D avatar as a clean cutout with no background. |
 | `assets/resume.pdf` | Your resume PDF. Update this file when the resume changes. |
 
 ## Test locally
@@ -29,10 +29,11 @@ terminal to stop the server.
 
 ## How the opening works
 
-On a desktop screen, the hero shows the avatar with the laptop inside a thin
-half oval line: the halo. A small dot moves along the line. Three links sit on
-the halo: About me on the left, Technical skills at the top and Contact on
-the right. Each one jumps to that section and grows on hover. A small
+On a desktop screen, the hero shows a large avatar with the laptop inside a
+thin half oval line: the halo. The avatar floats a little, tilts in 3D toward
+the pointer and blinks its eyes. A small dot moves along the line. Three links
+sit on the halo: About me on the left, Technical skills at the top and Contact
+on the right. Each one jumps to that section and grows on hover. A small
 "Zoom in" button sits on the laptop and scrolls straight to the zoomed screen.
 
 As you scroll, the halo fades out and the camera zooms into the laptop screen.
@@ -43,8 +44,8 @@ On screens under 900 px wide, or when the visitor has reduced motion on, the
 zoom is off. The halo stays, and the dot stops when motion is reduced.
 
 The zoom text lives in `content.js`: `intro` is the paragraph, and the
-links come from `links`. The laptop terminal types the project counts, then
-cycles through the short phrases in `laptopWords`.
+links come from `links`. The laptop screen has no words on it. It is a dark
+screen with a soft glow, and scrolling opens it into the intro.
 
 ## Case study popup
 
@@ -81,6 +82,6 @@ Or drag the folder into Netlify Drop.
 ## Next version ideas
 
 - Short screen-recording clips for each project.
-- A scene where the avatar reacts to the cursor.
+- More interactive scenes on the laptop screen.
 - Share image (`og:image`) once the site has a public URL.
 - Project pages instead of one long page.

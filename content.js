@@ -11,14 +11,6 @@ window.PORTFOLIO = {
   intro:
     "I build data-driven products, full-stack applications, and reliable technical solutions. Blending engineering, data analysis, and product thinking.",
   status: "UT Austin Informatics '29",
-  // Short phrases that type, pause and change on the laptop screen.
-  laptopWords: [
-    "building with Python",
-    "analysing data",
-    "designing products",
-    "exploring ethical AI",
-    "always learning"
-  ],
 
   links: {
     resume: "assets/resume.pdf",
@@ -194,7 +186,7 @@ window.PORTFOLIO = {
       kind: "Web",
       status: "In progress",
       summary:
-        "A single-page site with case studies, a resume link and an animated 3D avatar. Version 2 adds interactive scenes.",
+        "A single-page site with case studies, a resume link and a big 3D avatar that floats, tilts and blinks. Version 2 adds interactive scenes.",
       stack: ["HTML", "CSS", "JavaScript"],
       arch: [
         {
@@ -219,7 +211,7 @@ window.PORTFOLIO = {
         "A PDF resume shows what I did, not how I think. Recruiters give a portfolio about 40 seconds.",
       role: "Solo build. Design, copy and code.",
       decisions:
-        "No framework and no build step, so the site stays cheap to host and fast to change between applications. Content lives in one file. The avatar's laptop screen shows live text instead of a flat image.",
+        "No framework and no build step, so the site stays cheap to host and fast to change between applications. Content lives in one file. The avatar floats, tilts toward the pointer and blinks, and scrolling zooms into its laptop screen.",
       outcome:
         "First version shipped. Next: project walkthrough clips and a scene that reacts to the cursor.",
       demo: "",

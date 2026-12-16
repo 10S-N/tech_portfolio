@@ -363,7 +363,6 @@
   const portalInner = $('.portal-inner');
   const haloUI = $('.halo-ui');
   const heroDeco = $('.hero-deco');
-  const fadeOnZoom = $$('.avatar .term');
   const diveMQ = window.matchMedia(
     '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
   );
@@ -381,10 +380,12 @@
       return;
     }
     const prev = avatar.style.transform;
+    avatar.classList.add('is-measuring');
     avatar.style.transform = 'none';
     const r = screenBox.getBoundingClientRect();
     const s = stage.getBoundingClientRect();
     avatar.style.transform = prev;
+    avatar.classList.remove('is-measuring');
 
     geo.sx = r.left - s.left;
     geo.sy = r.top - s.top;
@@ -408,11 +409,10 @@
     const e = ease(clamp01(p / ZOOM));
 
     // Camera: move and scale the avatar so the laptop screen fills the view.
+    avatar.classList.toggle('is-zooming', p > 0.004);
     avatar.style.transform = `translate(${geo.tx * e}px, ${geo.ty * e}px) scale(${1 + (geo.scale - 1) * e})`;
-    avatarImg.style.filter = `blur(${(5 * e).toFixed(2)}px) drop-shadow(0 30px 40px rgba(80, 55, 35, 0.18))`;
+    avatarImg.style.filter = `blur(${(5 * e).toFixed(2)}px)`;
 
-    const out = clamp01(p / 0.16);
-    fadeOnZoom.forEach((el) => (el.style.opacity = 1 - out));
     const copyOut = clamp01(p / 0.28);
     if (haloUI) {
       haloUI.style.opacity = 1 - copyOut;
@@ -437,9 +437,9 @@
 
   function resetDive() {
     geo.ready = false;
+    avatar.classList.remove('is-zooming', 'is-measuring');
     avatar.style.transform = '';
     avatarImg.style.filter = '';
-    fadeOnZoom.forEach((el) => (el.style.opacity = ''));
     if (haloUI) {
       haloUI.style.opacity = '';
       haloUI.style.transform = '';
@@ -475,33 +475,10 @@
     });
   }
 
-  /* ---------- laptop screen typewriter ---------- */
-  const term = $('#term');
+  /* ---------- avatar: idle blink and 3D pointer tilt ---------- */
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const shipped = P.projects.filter((p) => !p.status).length;
-  const inProgress = P.projects.filter((p) => p.status).length;
-  const countLine = `${shipped} shipped${inProgress ? ` · ${inProgress} in progress` : ''}`;
-  const words =
-    P.laptopWords && P.laptopWords.length ? P.laptopWords : ['building with Python'];
-  const fixed = [
-    { t: 'whoami', c: 'cmd' },
-    { t: P.name, c: 'out' },
-    { t: 'ls projects/', c: 'cmd' },
-    { t: countLine, c: 'out' },
-    { t: 'cat now.txt', c: 'cmd' },
-  ];
-
-  function paint(shown) {
-    term.innerHTML = shown
-      .map((line, i) => {
-        const caret =
-          i === shown.length - 1 && line.c
-            ? '<span class="caret"></span>'
-            : '';
-        return `<div class="${line.c}">${esc(line.t)}${caret}</div>`;
-      })
-      .join('');
-  }
+  const face3d = $('.avatar-3d');
+  const lids = $('.lids');
 
   // stop the dot that moves around the hero halo when motion is reduced
   const runner = $('.halo-runner');
@@ -512,68 +489,53 @@
     runner.setAttribute('cy', '117');
   }
 
-  if (reduce) {
-    paint(fixed.concat([{ t: words[0], c: 'out' }]));
-    return;
+  if (face3d && !reduce) {
+    const clearBlink = () => face3d.classList.remove('is-blinking');
+    if (lids) lids.addEventListener('animationend', clearBlink);
+    const blink = () => {
+      if (!face3d || face3d.classList.contains('is-blinking')) return;
+      if (avatar && avatar.classList.contains('is-zooming')) return;
+      face3d.classList.add('is-blinking');
+      setTimeout(clearBlink, 900);
+    };
+    const blinkLoop = () => {
+      const wait = 2100 + Math.random() * 3300;
+      setTimeout(() => {
+        if (!document.hidden) {
+          blink();
+          if (Math.random() < 0.3) setTimeout(blink, 250);
+        }
+        blinkLoop();
+      }, wait);
+    };
+    blinkLoop();
   }
 
-  // type the fixed lines once, then cycle the last line through the words
-  const buffer = [];
-  let li = 0;
-  let ci = 0;
-  paint([]);
-
-  function typeFixed() {
-    if (li >= fixed.length) {
-      setTimeout(wordTick, 420);
-      return;
-    }
-    const line = fixed[li];
-    const prefix = line.c === 'cmd' ? '$ ' : '';
-    ci += 1;
-    const shown = buffer.slice();
-    shown[li] = { t: prefix + line.t.slice(0, ci), c: line.c };
-    paint(shown);
-    if (ci < line.t.length) {
-      setTimeout(typeFixed, line.c === 'cmd' ? 55 : 16);
-    } else {
-      buffer[li] = { t: prefix + line.t, c: line.c };
-      li += 1;
-      ci = 0;
-      setTimeout(typeFixed, line.c === 'cmd' ? 420 : 220);
-    }
+  const tiltWrap = $('.avatar-tilt');
+  const haloBox = $('.halo');
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (tiltWrap && haloBox && !reduce && canHover) {
+    let frame = 0;
+    let nx = 0;
+    let ny = 0;
+    const paintTilt = () => {
+      frame = 0;
+      tiltWrap.style.transform = `rotateY(${(nx * 7).toFixed(2)}deg) rotateX(${(-ny * 5).toFixed(2)}deg)`;
+    };
+    window.addEventListener(
+      'pointermove',
+      (ev) => {
+        const r = haloBox.getBoundingClientRect();
+        nx = Math.max(-1, Math.min(1, (ev.clientX - (r.left + r.width / 2)) / (r.width * 0.72)));
+        ny = Math.max(-1, Math.min(1, (ev.clientY - (r.top + r.height / 2)) / (r.height * 0.72)));
+        if (!frame) frame = requestAnimationFrame(paintTilt);
+      },
+      { passive: true }
+    );
+    document.addEventListener('pointerleave', () => {
+      nx = 0;
+      ny = 0;
+      paintTilt();
+    });
   }
-
-  let wordIndex = 0;
-  let wci = 0;
-  let wmode = 'type';
-
-  function wordTick() {
-    const word = words[wordIndex];
-    if (wmode === 'type') {
-      wci += 1;
-      paint(buffer.concat([{ t: word.slice(0, wci), c: 'out' }]));
-      if (wci < word.length) {
-        setTimeout(wordTick, 40);
-      } else {
-        wmode = 'hold';
-        setTimeout(() => {
-          wmode = 'erase';
-          wordTick();
-        }, 2200);
-      }
-    } else {
-      wci -= 1;
-      paint(buffer.concat([{ t: word.slice(0, Math.max(0, wci)), c: 'out' }]));
-      if (wci > 0) {
-        setTimeout(wordTick, 18);
-      } else {
-        wordIndex = (wordIndex + 1) % words.length;
-        wmode = 'type';
-        setTimeout(wordTick, 320);
-      }
-    }
-  }
-
-  setTimeout(typeFixed, 600);
 })();

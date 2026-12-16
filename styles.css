@@ -139,10 +139,22 @@ a { color: inherit; }
 /* halo: thin oval line around the avatar with links spaced around it */
 .halo {
   position: relative;
-  width: min(100%, 760px, calc((100vh - 190px) * 4 / 3));
+  width: min(100%, calc((100vh - 160px) * 4 / 3));
   aspect-ratio: 4 / 3;
-  display: grid;
-  place-items: center;
+}
+.halo::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 82%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.55), rgba(255, 214, 150, 0.2) 55%, transparent 78%);
+  filter: blur(8px);
+  pointer-events: none;
+  z-index: 0;
 }
 .halo-ui {
   position: absolute;
@@ -223,8 +235,8 @@ a { color: inherit; }
 .zoom-cue {
   display: none;
   position: absolute;
-  left: 64.5%;
-  top: 61.5%;
+  left: 65.1%;
+  top: 62%;
   transform: translateY(-50%);
   align-items: center;
   gap: 7px;
@@ -383,7 +395,7 @@ body.dive-on .zoom-cue { display: inline-flex; }
 .scroll-hint {
   position: absolute;
   left: 50%;
-  top: calc(100% + 14px);
+  top: calc(100% + 20px);
   transform: translateX(-50%);
   margin: 0;
   white-space: nowrap;
@@ -399,20 +411,81 @@ body.dive-on .hint-flat { display: none; }
 
 /* ---------- avatar + laptop screen ---------- */
 .avatar {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
   z-index: 1;
   margin: 0;
-  justify-self: center;
-  width: 56%;
+  width: 58%;
+  perspective: 1100px;
+  will-change: transform;
+}
+
+.avatar-tilt,
+.avatar-tilt .avatar-3d {
+  transform-style: preserve-3d;
+}
+
+.avatar-tilt {
+  width: 100%;
+  transition: transform 0.3s ease-out;
+  will-change: transform;
+}
+
+.avatar-3d {
+  position: relative;
+  width: 100%;
+  animation: avatar-idle 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes avatar-idle {
+  0%, 100% { transform: translateY(0) rotateY(-3deg) rotateX(1.2deg) rotateZ(-0.4deg); }
+  50% { transform: translateY(-8px) rotateY(3.5deg) rotateX(-1.4deg) rotateZ(0.5deg); }
+}
+
+/* stop the float and pointer tilt while the scroll zoom measures or runs */
+.avatar.is-measuring .avatar-tilt,
+.avatar.is-zooming .avatar-tilt {
+  transform: none !important;
+  transition: none;
+}
+.avatar.is-measuring .avatar-3d,
+.avatar.is-zooming .avatar-3d {
+  animation: none;
+  transform: none;
 }
 
 .avatar img {
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 28px 34px rgba(80, 55, 35, 0.2));
-  /* soften the bottom edge of the cutout so it does not end in a hard line */
-  -webkit-mask-image: linear-gradient(to bottom, #000 96%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 96%, transparent 100%);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* eyelids drawn over the eyes: hidden until the blink class is added */
+.lids {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.lid {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+.avatar-3d.is-blinking .lid {
+  animation: lid-blink 185ms ease-in-out both;
+}
+@keyframes lid-blink {
+  0% { opacity: 1; transform: scaleY(0.03); }
+  45% { opacity: 1; transform: scaleY(1); }
+  55% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(0.03); }
 }
 
 /* the blank pink screen in the image: x 205–657, y 709–984 of 864 × 1152 */
@@ -433,34 +506,23 @@ body.dive-on .hint-flat { display: none; }
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(120% 85% at 12% 0%, rgba(240, 80, 42, 0.4), transparent 58%),
-    radial-gradient(95% 85% at 92% 18%, rgba(91, 62, 224, 0.38), transparent 62%);
+    radial-gradient(120% 85% at 12% 0%, rgba(240, 80, 42, 0.5), transparent 58%),
+    radial-gradient(95% 85% at 92% 18%, rgba(91, 62, 224, 0.48), transparent 62%),
+    radial-gradient(80% 70% at 55% 100%, rgba(255, 194, 51, 0.28), transparent 70%);
+  pointer-events: none;
+  animation: screen-glow 5.5s ease-in-out infinite alternate;
+}
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.12) 0 16%, transparent 16% 100%);
   pointer-events: none;
 }
-
-.term {
-  position: relative;
-  padding: 5% 7%;
-  font-family: var(--mono);
-  font-size: clamp(6px, 1.45vw, 9.5px);
-  line-height: 1.65;
-  color: #f3ecfa;
-  white-space: pre-wrap;
-  word-break: break-word;
+@keyframes screen-glow {
+  from { opacity: 0.68; }
+  to { opacity: 1; }
 }
-
-.term .cmd { color: var(--sun); }
-.term .out { color: #d8cfe8; }
-.term .caret {
-  display: inline-block;
-  width: 0.55em;
-  height: 1em;
-  margin-left: 1px;
-  background: var(--sun);
-  vertical-align: -0.15em;
-  animation: blink 1s steps(1) infinite;
-}
-@keyframes blink { 50% { opacity: 0; } }
 
 /* ---------- dive: zoom into the laptop screen on scroll ---------- */
 body.dive-on .dive { height: 260vh; }
@@ -484,10 +546,8 @@ body.dive-on .hero {
 /* pivot the zoom on the centre of the laptop screen */
 body.dive-on .avatar { transform-origin: 49.925% 73.55%; }
 
-.avatar { will-change: transform; }
 body.dive-on .halo-ui,
-body.dive-on .avatar img,
-body.dive-on .avatar .term { will-change: opacity, transform, filter; }
+body.dive-on .avatar img { will-change: opacity, transform, filter; }
 
 .portal {
   display: none;
@@ -1111,15 +1171,15 @@ html:has(dialog.modal[open]) { overflow: hidden; }
 }
 
 @media (max-width: 640px) {
-  .halo { width: min(100%, 400px); aspect-ratio: 1 / 1; }
-  .avatar { width: 64%; }
+  .halo { width: min(100%, 460px); aspect-ratio: 4 / 5; }
+  .avatar { width: 76%; }
   .halo-link { padding: 8px 12px; font-size: 10px; gap: 6px; box-shadow: 2px 2px 0 var(--halo-tint, var(--accent-soft)); }
   .halo-link:hover,
   .halo-link:focus-visible { box-shadow: 3px 3px 0 var(--sun); }
   .halo-pip { width: 7px; height: 7px; }
-  .halo-about { --x: 6%; --y: 30%; --tx: -15%; }
-  .halo-skills { --x: 50%; --y: 6%; --tx: -50%; }
-  .halo-contact { --x: 91.7%; --y: 30%; --tx: -82%; }
+  .halo-about { --x: 5%; --y: 28%; --tx: -12%; }
+  .halo-skills { --x: 50%; --y: 5%; --tx: -50%; }
+  .halo-contact { --x: 95%; --y: 28%; --tx: -88%; }
   .scroll-hint { font-size: 10.5px; }
 }
 
@@ -1155,16 +1215,11 @@ html:has(dialog.modal[open]) { overflow: hidden; }
   .hero { padding-bottom: 56px; }
   .section { padding-top: 56px; padding-bottom: 56px; }
   .kbd { display: none; }
-  .term { padding: 4% 6%; font-size: 6px; line-height: 1.5; }
   .section-head { margin-bottom: 28px; }
   .deco-sun { left: auto; right: 14px; top: 68px; width: 170px; }
   .deco-grape { left: 12px; top: 80px; }
   .deco-pink { left: auto; right: 16px; top: 132px; }
   .deco-sparkle { left: auto; right: 14px; top: 76px; width: 24px; height: 24px; }
-}
-
-@media (max-width: 345px) {
-  .term { padding: 3% 5%; font-size: 5.6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
