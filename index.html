@@ -32,22 +32,10 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23f0502a'/></svg>"
     />
     <!-- ?v= bumps the file address so browsers do not reuse an old cached copy -->
-    <link rel="stylesheet" href="styles.css?v=6" />
+    <link rel="stylesheet" href="styles.css?v=26" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-
-    <header class="nav">
-      <a class="nav-name" href="#top">
-        <span class="dot" aria-hidden="true"></span>
-        <span data-field="name">Your Name</span>
-      </a>
-      <nav class="nav-links" aria-label="Sections">
-        <a href="#work" data-nav="work">Work</a>
-        <a href="#about" data-nav="about" data-page-link="about">About</a>
-        <a class="nav-cta" href="#contact" data-nav="contact" data-page-link="contact">Contact</a>
-      </nav>
-    </header>
 
     <main id="main">
       <section class="dive" id="top">
@@ -61,6 +49,11 @@
           <svg class="deco deco-sparkle" viewBox="0 0 100 100">
             <path d="M50 0c5 28 22 45 50 50-28 5-45 22-50 50C45 72 28 55 0 50 28 45 45 28 50 0Z" />
           </svg>
+        </div>
+        <!-- Name and one-line intro: the first thing a recruiter reads -->
+        <div class="hero-copy">
+          <h1 class="hero-name" data-field="name">Your Name</h1>
+          <p class="hero-line" data-field="tagline"></p>
         </div>
         <div class="halo">
           <div class="halo-ui">
@@ -104,26 +97,49 @@
               </span>
               <span>Zoom in</span>
             </button>
-
-            <p class="scroll-hint">
-              <span class="hint-dive">Scroll to open the laptop <span aria-hidden="true">↓</span></span>
-              <span class="hint-flat">Scroll to my work <span aria-hidden="true">↓</span></span>
-            </p>
           </div>
 
           <figure class="avatar">
             <span class="avatar-shadow" aria-hidden="true"></span>
-            <div class="avatar-tilt">
-              <div class="avatar-3d">
+            <div class="avatar-3d">
+              <!-- Body stays still; the head is a separate layer that moves -->
+              <img
+                class="avatar-body"
+                src="assets/photo-body.png?v=18"
+                alt="3D illustration of me holding a laptop"
+                width="864"
+                height="1152"
+              />
+              <div class="avatar-head">
                 <img
-                  src="assets/photo.png?v=4"
-                  alt="3D illustration of me holding a laptop"
+                  class="avatar-head-img"
+                  src="assets/photo-head.png?v=16"
+                  alt=""
                   width="864"
                   height="1152"
                 />
-                <!-- Closed eyelids drawn over the eyes; they blink for a moment -->
-                <svg
-                  class="lids"
+                <!-- Face layer: moves a little more than the hair, for real depth -->
+                <div class="avatar-face">
+                  <img
+                    class="avatar-face-img"
+                    src="assets/photo-face.png?v=11"
+                    alt=""
+                    width="864"
+                    height="1152"
+                  />
+                  <!-- Irises: they move inside the eye shape to look at the cursor -->
+                  <div class="avatar-eyes" aria-hidden="true">
+                    <img
+                      class="avatar-eyes-img"
+                      src="assets/photo-eyes.png?v=11"
+                      alt=""
+                      width="864"
+                      height="1152"
+                    />
+                  </div>
+                  <!-- Closed eyelids drawn over the eyes; they blink for a moment -->
+                  <svg
+                    class="lids"
                   viewBox="0 0 864 1152"
                   aria-hidden="true"
                   focusable="false"
@@ -166,20 +182,55 @@
                     />
                   </g>
                 </svg>
-                <!-- Dark laptop screen with a soft glow -->
-                <div class="screen" aria-hidden="true">
-                  <div class="glow"></div>
                 </div>
+                <span class="head-light" aria-hidden="true"></span>
+              </div>
+              <!-- Dark laptop screen with a soft glow -->
+              <div class="screen" aria-hidden="true">
+                <div class="glow"></div>
               </div>
             </div>
           </figure>
         </div>
+        <p class="scroll-hint">
+          <span class="hint-dive">Scroll to open the laptop <span aria-hidden="true">↓</span></span>
+          <span class="hint-flat">Scroll to my work <span aria-hidden="true">↓</span></span>
+        </p>
         </div>
 
         <!-- Laptop screen grows to the full viewport as you scroll -->
-        <div class="portal" id="portal" inert>
-          <div class="glow"></div>
+        <div class="portal" id="portal" data-page="home" inert>
+          <div class="portal-shade" aria-hidden="true"></div>
           <div class="portal-inner">
+            <div class="portal-deco" aria-hidden="true">
+              <span class="p-glow p-glow-sun"></span>
+              <span class="p-glow p-glow-grape"></span>
+              <span class="p-ring"></span>
+              <svg class="p-spark p-spark-1" viewBox="0 0 100 100">
+                <path d="M50 0c5 28 22 45 50 50-28 5-45 22-50 50C45 72 28 55 0 50 28 45 45 28 50 0Z" />
+              </svg>
+              <svg class="p-spark p-spark-2" viewBox="0 0 100 100">
+                <path d="M50 0c5 28 22 45 50 50-28 5-45 22-50 50C45 72 28 55 0 50 28 45 45 28 50 0Z" />
+              </svg>
+              <svg class="p-spark p-spark-3" viewBox="0 0 100 100">
+                <path d="M50 0c5 28 22 45 50 50-28 5-45 22-50 50C45 72 28 55 0 50 28 45 45 28 50 0Z" />
+              </svg>
+              <div class="portal-badge">
+                <svg class="badge-ring" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                  <defs>
+                    <path id="badgePath" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0" />
+                  </defs>
+                  <text>
+                    <textPath href="#badgePath" startOffset="0">OPEN TO INTERNSHIPS &#183; DATA + FULL-STACK &#183; 2026 &#183;&#160;</textPath>
+                  </text>
+                </svg>
+                <span class="badge-core">
+                  <svg viewBox="0 0 100 100">
+                    <path d="M50 0c5 28 22 45 50 50-28 5-45 22-50 50C45 72 28 55 0 50 28 45 45 28 50 0Z" />
+                  </svg>
+                </span>
+              </div>
+            </div>
             <header class="portal-bar">
               <span class="portal-brand">
                 <span class="dot" aria-hidden="true"></span>
@@ -191,14 +242,19 @@
                 <button class="portal-tab" type="button" data-page="skills">Technical skills</button>
                 <button class="portal-tab" type="button" data-page="contact">Contact</button>
               </nav>
-              <button class="portal-exit" type="button" aria-label="Close laptop" title="Close laptop">×</button>
+              <button class="portal-exit" type="button" aria-label="Back to main page" title="Back to main page (Esc)">×</button>
             </header>
 
             <div class="portal-pages">
               <section class="portal-page is-active" data-page="home" aria-label="Home">
-                <p class="portal-kicker">Hi, I'm</p>
+                <p class="portal-kicker"><span class="kicker-dot" aria-hidden="true"></span>Hi, I'm</p>
                 <h2 class="portal-name" data-field="name"></h2>
                 <p class="portal-intro" data-field="intro"></p>
+                <ul class="portal-pops" aria-label="Quick facts">
+                  <li><span class="pop-dot" style="--pop: var(--sun)" aria-hidden="true"></span>UT Austin Informatics '29</li>
+                  <li><span class="pop-dot" style="--pop: var(--pink)" aria-hidden="true"></span>Full-stack + data</li>
+                  <li><span class="pop-dot" style="--pop: #5fe0c2" aria-hidden="true"></span>Open to internships</li>
+                </ul>
                 <p class="portal-label">Essential direct links</p>
                 <div class="actions">
                   <a class="btn btn-primary" data-dive="resume" href="assets/resume.pdf">
@@ -270,7 +326,7 @@
       <div class="modal-body" id="modal-body"></div>
     </dialog>
 
-    <script src="content.js?v=6"></script>
-    <script src="app.js?v=6"></script>
+    <script src="content.js?v=13"></script>
+    <script src="app.js?v=24"></script>
   </body>
 </html>

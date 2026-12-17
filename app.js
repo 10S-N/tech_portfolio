@@ -23,6 +23,7 @@
   set('[data-field="role"]', P.role);
   set('[data-field="hook"]', P.hook);
   set('[data-field="status"]', P.status);
+  set('[data-field="tagline"]', P.tagline || P.role);
   set('[data-field="intro"]', P.intro);
 
   function set(sel, text) {
@@ -90,22 +91,49 @@
   function chipsFor(p) {
     return [
       p.status ? `<span class="chip inprogress">${esc(p.status)}</span>` : '',
+      p.period ? `<span class="chip period">${esc(p.period)}</span>` : '',
       p.sample ? `<span class="chip sample">sample text</span>` : '',
       `<span class="chip">${esc(p.kind)}</span>`,
     ].join('');
   }
 
+  // last word of the title gets a marker highlight in the project colour
+  function titleHtml(name) {
+    const words = String(name || '').trim().split(/\s+/);
+    if (words.length < 2) return `<span class="hl">${esc(name)}</span>`;
+    const last = words.pop();
+    return `${esc(words.join(' '))} <span class="hl">${esc(last)}</span>`;
+  }
+
+  function popsHtml(p) {
+    if (!p.highlights || !p.highlights.length) return '';
+    const items = p.highlights
+      .map(
+        (h, n) =>
+          `<li style="--i:${n}"><span class="pop-dot" aria-hidden="true"></span>${esc(h)}</li>`
+      )
+      .join('');
+    return `<ul class="pops" aria-label="Highlights">${items}</ul>`;
+  }
+
+  // make numbers and metrics pop inside the case study text
+  const metricRe =
+    /(\d[\d,.]*(?:\+|%)?(?:\s?(?:years?|months?|depths?|weeks?|days?))?)/gi;
+  function richText(text) {
+    return esc(text).replace(metricRe, '<strong class="metric">$1</strong>');
+  }
+
   function caseBlocks(p) {
     return [
       ['Problem', p.problem],
-      ['My role & stack', p.role],
-      ['Key decisions', p.decisions],
-      ['Outcome & learnings', p.outcome],
+      ['My role', p.role],
+      ['How I built it', p.decisions],
+      ['Outcome', p.outcome],
     ]
       .filter(([, text]) => text)
       .map(
         ([label, text]) =>
-          `<div class="case-block"><h4>${label}</h4><p>${esc(text)}</p></div>`
+          `<div class="case-block"><h4>${label}</h4><p>${richText(text)}</p></div>`
       )
       .join('');
   }
@@ -151,7 +179,7 @@
   }
 
   // one colour per project: card bar, hover glow, popup labels
-  const TINTS = ['#d6421a', '#5b3ee0', '#0a8069', '#1f66d1'];
+  const TINTS = ['#5b3ee0', '#d6421a', '#0a8069', '#1f66d1', '#c23a82'];
 
   P.projects.forEach((p, i) => {
     const chips = chipsFor(p);
@@ -167,16 +195,17 @@
     ].join('');
 
     const card = document.createElement('article');
-    card.className = 'card';
+    card.className = i === 0 ? 'card is-featured' : 'card';
     card.style.setProperty('--tint', tint);
     card.innerHTML = `
       <div class="card-main">
         <div class="card-top">
           <span class="idx">${String(i + 1).padStart(2, '0')}</span>
-          <span>${chips}</span>
+          <span class="chips">${chips}</span>
         </div>
-        <h3>${esc(p.name)}</h3>
+        <h3>${titleHtml(p.name)}</h3>
         <p class="summary">${esc(p.summary)}</p>
+        ${popsHtml(p)}
         ${stackHtml(p)}
         ${quickLinks ? `<div class="card-links">${quickLinks}</div>` : ''}
       </div>
@@ -222,10 +251,11 @@
       <div class="modal-head">
         <div class="card-top">
           <span class="idx">${String(i + 1).padStart(2, '0')} / ${String(P.projects.length).padStart(2, '0')}</span>
-          <span>${chipsFor(p)}</span>
+          <span class="chips">${chipsFor(p)}</span>
         </div>
-        <h3 id="modal-title">${esc(p.name)}</h3>
+        <h3 id="modal-title">${titleHtml(p.name)}</h3>
         <p class="summary">${esc(p.summary)}</p>
+        ${popsHtml(p)}
         ${stackHtml(p)}
       </div>
       ${archHtml(p)}
@@ -294,6 +324,7 @@
 
   const portal = $('#portal');
   const portalInner = $('.portal-inner');
+  const portalShade = $('.portal-shade');
   const portalPages = $$('.portal-page');
   const portalTabs = $$('.portal-tab');
   const portalExit = $('.portal-exit');
@@ -303,48 +334,22 @@
   const avatar = $('.avatar');
   const screenBox = $('.avatar .screen');
   const haloUI = $('.halo-ui');
+  const heroCopy = $('.hero-copy');
+  const scrollHint = $('.scroll-hint');
   const heroDeco = $('.hero-deco');
   const workSection = $('#work');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const diveMQ = window.matchMedia(
     '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
   );
-  const ZOOM = 0.5; // part of the dive scroll used for the zoom; the rest holds the screen
-  const navLinks = $$('.nav-links a[data-nav]');
+  const ZOOM = 0.62; // part of the dive scroll used for the zoom; the rest holds the screen
 
   let activePage = 'home';
-
-  function markNav() {
-    let current = '';
-    let workInView = false;
-    if (workSection) {
-      const r = workSection.getBoundingClientRect();
-      workInView = r.top <= window.innerHeight * 0.45 && r.bottom > window.innerHeight * 0.45;
-    }
-    if (document.body.classList.contains('laptop-open')) {
-      if (activePage === 'about') current = 'about';
-      else if (activePage === 'contact') current = 'contact';
-    } else if (workInView) {
-      current = 'work';
-    } else if (document.body.classList.contains('dive-on') && dive) {
-      const range = dive.offsetHeight - window.innerHeight;
-      const p = range > 0 ? clamp01(-dive.getBoundingClientRect().top / range) : 0;
-      if (p > 0.55) {
-        if (activePage === 'about') current = 'about';
-        else if (activePage === 'contact') current = 'contact';
-      }
-    }
-    navLinks.forEach((a) => {
-      const on = a.dataset.nav === current;
-      a.classList.toggle('is-active', on);
-      if (on) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
-    });
-  }
 
   function showPage(name) {
     const known = portalPages.some((pg) => pg.dataset.page === name);
     activePage = known ? name : 'home';
+    if (portal) portal.dataset.page = activePage;
     portalPages.forEach((pg) => {
       const on = pg.dataset.page === activePage;
       pg.classList.toggle('is-active', on);
@@ -357,7 +362,6 @@
       else tab.removeAttribute('aria-current');
     });
     if (portalScroller) portalScroller.scrollTop = 0;
-    markNav();
   }
 
   function openLaptop(name) {
@@ -373,7 +377,6 @@
       portalInner.removeAttribute('style');
       document.body.classList.add('laptop-open');
       portal.inert = false;
-      markNav();
     }
   }
 
@@ -384,7 +387,6 @@
       document.body.classList.remove('laptop-open');
       portal.inert = true;
       showPage('home');
-      markNav();
     }
   }
 
@@ -414,18 +416,13 @@
     }
   }
 
-  let navQueued = false;
-  function queueNav() {
-    if (navQueued) return;
-    navQueued = true;
-    requestAnimationFrame(() => {
-      navQueued = false;
-      markNav();
-    });
-  }
-  window.addEventListener('scroll', queueNav, { passive: true });
-  window.addEventListener('resize', queueNav);
-  window.addEventListener('hashchange', queueNav);
+  // Esc also leaves the laptop and goes back to the main page
+  window.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape') return;
+    if (modal && modal.open) return;
+    if (!portal || portal.inert) return;
+    closeLaptop();
+  });
 
   /* ---------- about + skills ---------- */
   const about = $('#about-body');
@@ -485,30 +482,51 @@
     if (!geo.ready) return;
     const range = dive.offsetHeight - window.innerHeight;
     const p = clamp01(-dive.getBoundingClientRect().top / range);
-    const e = ease(clamp01(p / ZOOM));
+    // the screen rectangle opens after a short beat, and fills the viewport at ZOOM
+    const e = ease(clamp01((p - 0.05) / (ZOOM - 0.05)));
 
-    // Only the laptop screen grows: the avatar stays still while the screen
-    // rectangle expands until it fills the viewport.
     avatar.classList.toggle('is-zooming', p > 0.004);
 
-    const copyOut = clamp01(p / 0.28);
+    // the avatar and hero text fade away first, so the growing screen never
+    // sits on top of the face like a flat picture
+    const avatarOut = ease(clamp01((p - 0.02) / 0.15));
+    avatar.style.opacity = String(1 - avatarOut);
+
+    const copyOut = ease(clamp01(p / 0.26));
     if (haloUI) {
       haloUI.style.opacity = 1 - copyOut;
       haloUI.style.transform = `scale(${1 + 0.06 * copyOut})`;
       haloUI.inert = copyOut > 0.2;
     }
     if (heroDeco) heroDeco.style.opacity = 1 - copyOut;
+    if (heroCopy) {
+      heroCopy.style.opacity = 1 - copyOut;
+      heroCopy.inert = copyOut > 0.2;
+    }
+    if (scrollHint) scrollHint.style.opacity = 1 - copyOut;
 
     // Portal: grows from the laptop screen rectangle to the full viewport.
     portal.style.left = `${lerp(geo.sx, 0, e)}px`;
     portal.style.top = `${lerp(geo.sy, 0, e)}px`;
     portal.style.width = `${lerp(geo.sw, geo.vw, e)}px`;
     portal.style.height = `${lerp(geo.sh, geo.vh, e)}px`;
-    portal.style.backgroundColor = `rgba(20, 17, 38, ${clamp01(p / 0.12)})`;
+    // the screen colours fade to the dark page colour right at the start, so
+    // the box opens into the laptop page instead of zooming an ombre picture
+    if (portalShade) {
+      const s = ease(clamp01((p - 0.03) / 0.20));
+      portalShade.style.opacity = s;
+    }
+    // the opening screen is a soft rounded card that lifts off the page:
+    // corners square off and the shadow fades as it reaches full size
+    portal.style.borderRadius = `${(1 - e) * 10}px`;
+    const lift = clamp01((p - 0.04) / 0.10) * (1 - e);
+    portal.style.boxShadow = `0 ${26 * lift}px ${90 * lift}px rgba(20, 16, 40, ${0.4 * lift})`;
 
-    const c = ease(clamp01((p - 0.42) / 0.26));
+    // the laptop page itself zooms in with the box, so it reads as moving
+    // into the screen, not as a flat shape growing
+    const c = ease(clamp01((p - 0.22) / 0.30));
     portalInner.style.opacity = c;
-    portalInner.style.transform = `translateY(${(1 - c) * 14}px)`;
+    portalInner.style.transform = `translateY(${(1 - c) * 10}px) scale(${lerp(1.07, 1, c)})`;
     portal.style.pointerEvents = c > 0.5 ? 'auto' : 'none';
     portal.inert = c <= 0.5;
 
@@ -524,15 +542,22 @@
     wasDeep = false;
     avatar.classList.remove('is-zooming', 'is-measuring');
     avatar.style.transform = '';
+    avatar.style.opacity = '';
     if (haloUI) {
       haloUI.style.opacity = '';
       haloUI.style.transform = '';
       haloUI.inert = false;
     }
     if (heroDeco) heroDeco.style.opacity = '';
+    if (heroCopy) {
+      heroCopy.style.opacity = '';
+      heroCopy.inert = false;
+    }
+    if (scrollHint) scrollHint.style.opacity = '';
     if (!document.body.classList.contains('laptop-open')) {
       portal.removeAttribute('style');
       portalInner.removeAttribute('style');
+      if (portalShade) portalShade.removeAttribute('style');
       portal.inert = true;
     }
   }
@@ -548,7 +573,6 @@
         resetDive();
         if (document.body.classList.contains('laptop-open')) portal.inert = false;
       }
-      markNav();
     };
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', measure);
@@ -604,50 +628,93 @@
     blinkLoop();
   }
 
-  const tiltWrap = $('.avatar-tilt');
-  const tiltShadow = $('.avatar-shadow');
-  if (tiltWrap && avatar && !reduce && canHover) {
+  // Only the head layer moves: it turns and leans after the cursor, like a
+  // 3D head on a still body. A moving light and shade make the face look round.
+  const head = $('.avatar-head');
+  const faceInner = $('.avatar-face');
+  const eyeLayer = $('.avatar-eyes-img');
+  const headLight = $('.head-light');
+  if (head && face3d && avatar && !reduce && canHover) {
     let tx = 0; // target turn, -1..1 from the cursor
     let ty = 0;
     let cx = 0; // smoothed turn
     let cy = 0;
     let raf = 0;
-    const paint = () => {
+    let lastT = 0;
+    const clampT = (v) => Math.max(-1, Math.min(1, v));
+    const paint = (now) => {
       raf = 0;
-      if (avatar.classList.contains('is-zooming')) return;
-      cx += (tx - cx) * 0.14;
-      cy += (ty - cy) * 0.14;
-      const dx = Math.abs(tx - cx);
-      const dy = Math.abs(ty - cy);
-      tiltWrap.style.transform =
-        `rotateY(${(cx * 18).toFixed(2)}deg) rotateX(${(-cy * 11).toFixed(2)}deg) ` +
-        `rotateZ(${(cx * -2.4).toFixed(2)}deg) ` +
-        `translate3d(${(cx * 9).toFixed(2)}px, ${(cy * 4).toFixed(2)}px, 0) ` +
-        `scale(${(1.015 + Math.abs(cx) * 0.008).toFixed(3)})`;
-      if (tiltShadow) {
-        tiltShadow.style.transform =
-          `translate(${(-cx * 16).toFixed(2)}px, ${(4 - cy * 4).toFixed(2)}px) ` +
-          `scale(${(1 + Math.abs(cx) * 0.08).toFixed(3)})`;
+      if (avatar.classList.contains('is-zooming') || avatar.classList.contains('is-measuring')) return;
+      // soft time-based easing: smooth on every screen refresh rate
+      const dt = lastT ? Math.min(64, now - lastT) : 16;
+      lastT = now;
+      const k = 1 - Math.exp(-dt / 150);
+      cx += (tx - cx) * k;
+      cy += (ty - cy) * k;
+      if (Math.abs(tx - cx) < 0.0006) cx = tx;
+      if (Math.abs(ty - cy) < 0.0006) cy = ty;
+      const pop = 1 + Math.abs(cx) * 0.025;
+      head.style.transform =
+        `perspective(680px) rotateY(${(cx * 16).toFixed(2)}deg) ` +
+        `rotateX(${(-cy * 9).toFixed(2)}deg) ` +
+        `rotateZ(${(cx * 1.7 - cy * 0.9).toFixed(2)}deg) ` +
+        `translate3d(${(cx * 4).toFixed(2)}px, ${(cy * 2.2).toFixed(2)}px, 0) ` +
+        `scale(${pop.toFixed(4)})`;
+      // the face sits in front of the hair, so it slides a little further
+      if (faceInner) {
+        const fpop = 1 + Math.abs(cx) * 0.018 + Math.abs(cy) * 0.009;
+        faceInner.style.transform =
+          `translate3d(${(cx * 2.4).toFixed(2)}px, ${(cy * 1.8).toFixed(2)}px, 0) ` +
+          `scale(${fpop.toFixed(4)})`;
       }
-      if (dx > 0.001 || dy > 0.001) raf = requestAnimationFrame(paint);
+      // irises look toward the cursor, inside the eye shape
+      if (eyeLayer) {
+        eyeLayer.style.transform =
+          `translate3d(${(cx * 4.4).toFixed(2)}px, ${(cy * 1.9).toFixed(2)}px, 0)`;
+      }
+      if (headLight) {
+        headLight.style.setProperty('--lx', `${(46 + cx * 30).toFixed(1)}%`);
+        headLight.style.setProperty('--ly', `${(30 + cy * 16).toFixed(1)}%`);
+        headLight.style.setProperty('--sx', `${(68 - cx * 34).toFixed(1)}%`);
+        headLight.style.setProperty('--sy', `${(68 - cy * 16).toFixed(1)}%`);
+        headLight.style.setProperty('--le', `${(Math.max(0, -cx) * 0.4).toFixed(3)}`);
+        headLight.style.setProperty('--re', `${(Math.max(0, cx) * 0.4).toFixed(3)}`);
+      }
+      if (cx !== tx || cy !== ty) raf = requestAnimationFrame(paint);
     };
+    const stopped = () =>
+      avatar.classList.contains('is-zooming') || avatar.classList.contains('is-measuring');
     const kick = () => {
-      if (!raf && !avatar.classList.contains('is-zooming')) raf = requestAnimationFrame(paint);
+      if (!raf && !stopped()) {
+        lastT = 0;
+        raf = requestAnimationFrame(paint);
+      }
     };
     window.addEventListener(
       'pointermove',
       (ev) => {
-        if (avatar.classList.contains('is-zooming')) return;
-        tx = Math.max(-1, Math.min(1, (ev.clientX / window.innerWidth - 0.5) * 2));
-        ty = Math.max(-1, Math.min(1, (ev.clientY / window.innerHeight - 0.5) * 2));
+        if (stopped()) return;
+        const box = face3d.getBoundingClientRect();
+        const hx = box.left + box.width / 2;
+        const hy = box.top + box.height * 0.34; // about where the head sits
+        tx = clampT((ev.clientX - hx) / (window.innerWidth * 0.42));
+        ty = clampT((ev.clientY - hy) / (window.innerHeight * 0.42));
+        avatar.classList.add('is-tracking');
         kick();
       },
       { passive: true }
     );
-    document.addEventListener('pointerleave', () => {
+    const rest = () => {
       tx = 0;
       ty = 0;
+      avatar.classList.remove('is-tracking');
+      if (headLight) {
+        headLight.style.setProperty('--le', '0');
+        headLight.style.setProperty('--re', '0');
+      }
       kick();
-    });
+    };
+    document.addEventListener('pointerleave', rest);
+    window.addEventListener('blur', rest);
   }
 })();

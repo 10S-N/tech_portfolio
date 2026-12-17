@@ -11,6 +11,11 @@ A single-page portfolio. Plain HTML, CSS and JavaScript. No framework, no build 
 | `app.js` | Fills the page with your content and runs the small effects. |
 | `content.js` | **Your text, links and projects. Edit this file.** (`intro` is the text inside the zoomed laptop screen.) |
 | `assets/photo.png` | Your 3D avatar as a clean cutout with no background. |
+| `assets/photo-head.png` | The head and upper hair (cut from `photo.png`), with a soft fade at the collar. It turns with the pointer around the collar line. |
+| `assets/photo-face.png` | The face layer (cut from `photo.png`). It moves a little more than the hair, for depth. |
+| `assets/photo-eyes.png` | The two irises. They move inside the eye shape to look at the cursor. |
+| `assets/eye-mask.png` | The eye shape that clips the irises, so they never draw over the lids. |
+| `assets/photo-body.png` | The still body layer (the full lower half of `photo.png`). It holds the shoulders, laptop, and the lower hair strands, so the hair stays joined to the body when the head turns. |
 | `assets/resume.pdf` | Your resume PDF. Update this file when the resume changes. |
 
 ## Test locally
@@ -29,18 +34,24 @@ terminal to stop the server.
 
 ## How the opening works
 
-On a desktop screen, the hero shows a large avatar with the laptop inside a
-thin half oval line: the halo. The avatar floats, turns in 3D toward the
-pointer and blinks its eyes. A small dot moves along the line. Three links
+On a desktop screen, the hero shows the name and a one-line intro on the
+left, and a large avatar with the laptop inside a thin half oval line (the
+halo) on the right. The body stays still while the head and long hair lean
+and turn in 3D to follow the pointer. The face moves a little more than the
+hair for depth, a soft light and shade shifts on the face, and the eyes
+look toward the pointer and blink. A small dot moves along the line. Three links
 sit on the halo: About me on the left, Technical skills at the top and Contact
 on the right. Each link enlarges on hover and opens its own page inside the
 laptop. A small "Zoom in" button sits on the laptop and scrolls straight to
 the zoomed screen.
 
-As you scroll, the halo fades out and only the laptop screen grows to fill
-the window. The avatar stays still behind it. The screen has four separate
+As you scroll, the avatar and halo fade out first. The laptop screen dims to
+the dark page colour, then opens as a soft rounded card into the full window
+while the Home page content zooms in with it. The screen has four separate
 pages: Home, About me, Technical skills and Contact. Use the tabs at the top
-of the screen to switch pages. Scroll again to reach the My work section.
+of the screen to switch pages. Scroll down to reach the My work section.
+Scroll up, press Esc, or click the × button at the top right to go back to
+the main page.
 
 On screens under 900 px wide, or when the visitor has reduced motion on, the
 zoom is off. The halo stays, and the dot stops when motion is reduced. The
@@ -48,8 +59,8 @@ laptop pages open as a full-screen overlay instead.
 
 The text on the laptop pages lives in `content.js`: `intro`, `about` and
 `skills`. `about` can contain small HTML spans so key words get their own
-fonts. The laptop screen itself has no words on it. It is a dark screen with
-a soft glow, and scrolling opens it into the Home page.
+fonts. The laptop screen itself has no words on it. It shows a warm sunset ombre
+with a soft glow, and scrolling opens it into the Home page.
 
 ## Case study popup
 
@@ -61,12 +72,12 @@ At the bottom of the popup, Previous and Next move through the other case
 studies. The Left and Right arrow keys do the same. Close the popup with
 the X button, the Esc key, or a click outside it.
 
-The top nav underlines the current page (Work, About, or Contact). The X
-button at the top right of the laptop closes it.
+Scroll up, press Esc, or click the × button at the top right of the laptop
+to go back to the main page.
 
 ## Checklist before you apply
 
-1. `content.js`: check `name`, `role`, `hook`, `status`, `email`, `github`, `linkedin`.
+1. `content.js`: check `name`, `tagline`, `role`, `hook`, `status`, `email`, `github`, `linkedin`.
 2. Replace `assets/resume.pdf` when you update your resume.
 3. Keep each case study in 4 short parts: problem, role, decisions, outcome.
 4. Update `about` and `skills` when they change.
@@ -74,7 +85,10 @@ button at the top right of the laptop closes it.
 
 Projects live in the `projects` array. Copy one block to add a project.
 Leave `demo` or `code` empty and that button does not show. Add an `arch`
-list to show the architecture diagram in the popup.
+list to show the architecture diagram in the popup. An optional `highlights`
+list adds the colored fact bubbles on the card and in the popup. `status`
+and `period` add the small chips at the top. Every project sits in its own
+full-width row; the first project gets the larger featured card.
 
 ## Deploy (free)
 
